@@ -18,6 +18,7 @@ export const PIECE_SETS: LookItem[] = [
   { id: 'cburnett', name: 'Klasyczne', need: { stars: 5 }, how: 'Zdobądź 5 gwiazdek' },
   { id: 'fantasy', name: 'Fantazja', need: { wins: 3 }, how: 'Wygraj 3 partie' },
   { id: 'staunty', name: 'Staunton', need: { rating: 650 }, how: 'Zdobądź rangę Goniec' },
+  { id: 'pixel', name: 'Piksele', need: { wins: 5 }, how: 'Wygraj 5 partii' },
   { id: 'horsey', name: 'Śmieszne', need: { stars: 30 }, how: 'Zdobądź 30 gwiazdek' },
 ];
 
@@ -26,6 +27,8 @@ export const BOARD_THEMES: (LookItem & { light: string; dark: string })[] = [
   { id: 'green', name: 'Turniej', light: '#eeeed2', dark: '#769656', need: { wins: 1 }, how: 'Wygraj pierwszą partię' },
   { id: 'walnut', name: 'Orzech', light: '#d9b48a', dark: '#7a4a2a', need: { rating: 450 }, how: 'Zdobądź rangę Skoczek' },
   { id: 'ocean', name: 'Ocean', light: '#dfe9f2', dark: '#6b8fb5', need: { stars: 12 }, how: 'Zdobądź 12 gwiazdek' },
+  { id: 'bricks', name: 'Klocki', light: '#fff1b8', dark: '#3d8fd6', need: { stars: 9 }, how: 'Zdobądź 9 gwiazdek' },
+  { id: 'elements', name: 'Żywioły', light: '#f5ecd9', dark: 'conic-gradient(#e4572e, #f2a33a, #5a9e3a, #2e86de, #e4572e)', need: { rating: 850 }, how: 'Zdobądź rangę Wieża' },
   { id: 'candy', name: 'Cukierki', light: '#fbe3ef', dark: '#c97bb0', need: { stars: 22 }, how: 'Zdobądź 22 gwiazdki' },
 ];
 
