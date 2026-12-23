@@ -33,6 +33,9 @@ export interface Settings {
   glasses: boolean; // show hanging pieces
   sound: boolean;
   unlockAll?: boolean; // parent switch: all lessons open
+  pieces?: string; // piece set id
+  board?: string; // board theme id
+  seenLooks?: string[]; // unlocked looks already announced to the player
 }
 export interface Profile {
   id: string;

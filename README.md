@@ -30,4 +30,10 @@ Jednorazowo: **Settings → Pages → Build and deployment → Source: GitHub Ac
 Gra będzie pod adresem `https://<użytkownik>.github.io/szachy/`.
 
 ## Autorzy grafik
-Figury: zestaw „cburnett” (Colin M.L. Burnett), licencja CC BY-SA 3.0, pobrane z projektu lichess.
+Figury (pobrane z projektu lichess):
+„Maestro”, „Staunton” (staunty) i „Śmieszne” (horsey) – autorzy sadsnake1, cham i michael1241, licencja CC BY-NC-SA 4.0;
+„Fantazja” (fantasy) – Maurizio Monge, licencja MIT;
+„Klasyczne” (cburnett) – Colin M.L. Burnett, licencja GPLv2+.
+Czcionki Fredoka i Nunito (SIL Open Font License).
+
+Wygląd figur i plansz odblokowuje się za postępy (gwiazdki, wygrane, ranga); rodzic może odblokować wszystko w ustawieniach.

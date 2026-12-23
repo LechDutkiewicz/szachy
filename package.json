@@ -10,6 +10,8 @@
     "test": "tsx scripts/validate.ts"
   },
   "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
     "chess.js": "^1.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

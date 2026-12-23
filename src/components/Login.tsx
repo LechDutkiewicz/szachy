@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PatternLock } from './PatternLock';
+import { pieceUrl } from '../lib/theme';
 import { hashPattern, listProfiles, lastProfileId, newProfile, saveProfile, setLast, type Profile } from '../lib/storage';
 
 const AVATARS = ['🦁', '🐯', '🐼', '🦊', '🐸', '🐵', '🦄', '🐲', '🚀', '⚽', '🤖', '🧙'];
@@ -116,7 +117,7 @@ export function Login({ onLogin }: { onLogin: (p: Profile) => void }) {
     <div className="login">
       <div className="login-box">
         <div className="logo">
-          <img src={`${import.meta.env.BASE_URL}pieces/wN.svg`} alt="" />
+          <img src={pieceUrl('maestro', 'wN')} alt="" />
           <div>
             <h1>Szachowa Przygoda</h1>
             <p className="sub">Ucz się grając — krok po kroku</p>

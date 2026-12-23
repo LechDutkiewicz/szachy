@@ -8,6 +8,9 @@ import { botOf, nextBotRating, rankOf, updatedRating } from '../lib/level';
 import { WEAK_LESSON, lessonTitle } from '../lib/progress';
 import type { GameRecord, GameStats, Profile } from '../lib/storage';
 import { sfx } from '../lib/sound';
+import { pieceUrl, useLook } from '../lib/theme';
+import { confetti } from '../lib/fx';
+import { Medallion, Owl } from './Owl';
 
 interface Props {
   user: Profile;
@@ -75,6 +78,7 @@ interface Result {
 
 export function PlayView({ user, update, onExit, onLesson, onAgain }: Props) {
   const saved = user.current;
+  const look = useLook();
   const game = useRef(new Chess());
   const [phase, setPhase] = useState<'setup' | 'play' | 'over'>(saved ? 'play' : 'setup');
   const [color, setColor] = useState<'w' | 'b'>(saved?.color ?? 'w');
@@ -175,7 +179,14 @@ export function PlayView({ user, update, onExit, onLesson, onAgain }: Props) {
     });
     setResult({ result: res, reason: why, before, after, rankUp: rankOf(after).index > rankOf(before).index, stats: { ...stats.current }, weakKey });
     setPhase('over');
-    setTimeout(() => sfx(res === 'win' ? 'win' : res === 'loss' ? 'lose' : 'good'), 300);
+    setTimeout(() => {
+      sfx(res === 'win' ? 'win' : res === 'loss' ? 'lose' : 'good');
+      if (res === 'win') {
+        confetti({ count: 140 });
+        setTimeout(() => confetti({ x: window.innerWidth * 0.2, y: window.innerHeight * 0.5, count: 60 }), 350);
+        setTimeout(() => confetti({ x: window.innerWidth * 0.8, y: window.innerHeight * 0.5, count: 60 }), 600);
+      }
+    }, chess.isCheckmate() ? 900 : 300);
   };
 
   async function botTurn() {
@@ -323,14 +334,14 @@ export function PlayView({ user, update, onExit, onLesson, onAgain }: Props) {
         </header>
         <div className="setup">
           <div className="setup-box">
-            <div className="bot-big pop">{bot.icon}</div>
+            <div className="pop"><Medallion icon={bot.icon} size={124} color="#4b6b33" /></div>
             <h2>{bot.name}</h2>
             <p className="muted">„{bot.say}”</p>
             <p>Wybierz kolor:</p>
             <div className="row-btns">
               {(['w', 'b'] as const).map((c) => (
                 <button key={c} className={`color-pick${color === c ? ' on' : ''}`} onClick={() => setColor(c)}>
-                  <img src={`${import.meta.env.BASE_URL}pieces/${c}K.svg`} alt="" />
+                  <img src={pieceUrl(look.pieces, c + 'K')} alt="" />
                   {c === 'w' ? 'Białe' : 'Czarne'}
                 </button>
               ))}
@@ -390,9 +401,19 @@ export function PlayView({ user, update, onExit, onLesson, onAgain }: Props) {
       <div className="stage">
         <div className="board-wrap">
           <div className="player-strip top">
-            <span className="bot-face small">{bot.icon}</span>
-            <b>{bot.name}</b>
-            {thinking && <span className="thinking">myśli<span>.</span><span>.</span><span>.</span></span>}
+            <Medallion icon={bot.icon} size={40} color="#4b6b33" active={!myTurn && phase === 'play'} thinking={thinking} />
+            <div className="strip-name">
+              <b>{bot.name}</b>
+              {thinking ? (
+                <span className="thinking">
+                  myśli<span>.</span>
+                  <span>.</span>
+                  <span>.</span>
+                </span>
+              ) : (
+                <span className="muted small">ranking {botRating}</span>
+              )}
+            </div>
             <span className="spacer" />
             <span className="caps">{(color === 'w' ? cap.lostW : cap.lostB).map((t, i) => <span key={i}>{GLYPH[t]}</span>)}</span>
             {myDiff < 0 && <span className="adv">+{-myDiff}</span>}
@@ -408,10 +429,11 @@ export function PlayView({ user, update, onExit, onLesson, onAgain }: Props) {
             shake={shake}
           />
           <div className="player-strip">
-            <span className="avatar small" style={{ background: user.color }}>
-              {user.avatar}
-            </span>
-            <b>{user.name}</b>
+            <Medallion icon={user.avatar} size={40} color={user.color} active={myTurn} />
+            <div className="strip-name">
+              <b>{user.name}</b>
+              <span className="muted small">{myTurn ? 'twój ruch' : `ranking ${user.rating}`}</span>
+            </div>
             <span className="spacer" />
             <span className="caps">{(color === 'w' ? cap.lostB : cap.lostW).map((t, i) => <span key={i}>{GLYPH[t]}</span>)}</span>
             {myDiff > 0 && <span className="adv">+{myDiff}</span>}
@@ -419,9 +441,9 @@ export function PlayView({ user, update, onExit, onLesson, onAgain }: Props) {
         </div>
         <div className="panel">
           <div className="coach">
-            <span className="coach-face">🦉</span>
+            <Owl mood={warning || coach.kind === 'warn' ? 'warn' : thinking ? 'think' : coach.kind === 'good' ? 'happy' : 'idle'} size={70} />
             <div className={`bubble ${warning ? 'warn' : coach.kind}`} key={warning?.text ?? coach.text}>
-              {warning ? warning.text : coach.text || (myTurn ? 'Twój ruch!' : '…')}
+              <Typewriter text={warning ? warning.text : coach.text || (myTurn ? 'Twój ruch!' : '…')} />
             </div>
           </div>
           {warning && (
@@ -475,7 +497,7 @@ export function PlayView({ user, update, onExit, onLesson, onAgain }: Props) {
             <h2>{result.result === 'win' ? 'Wygrałeś!' : result.result === 'draw' ? 'Remis!' : 'Tym razem przegrana'}</h2>
             <p className="muted">{result.reason}</p>
             <div className="rating-change">
-              Ranking: {result.before} → <b>{result.after}</b>{' '}
+              Ranking: {result.before} → <b><CountUp from={result.before} to={result.after} /></b>{' '}
               <span className={result.after >= result.before ? 'pos' : 'neg'}>
                 ({result.after >= result.before ? '+' : ''}
                 {result.after - result.before})
@@ -487,7 +509,9 @@ export function PlayView({ user, update, onExit, onLesson, onAgain }: Props) {
               </div>
             )}
             <div className="summary">
-              <h4>🦉 Trener podsumowuje:</h4>
+              <h4>
+                <Owl size={34} mood={result.result === 'loss' ? 'think' : 'happy'} /> Trener podsumowuje:
+              </h4>
               <ul>
                 <li>Zbite figury: {result.stats.captures}</li>
                 <li>{result.stats.blunders ? `Figury oddane za darmo: ${result.stats.blunders}` : 'Ani razu nie oddałeś figury za darmo! 👏'}</li>
@@ -540,4 +564,36 @@ function MoveList({ chess, fen }: { chess: Chess; fen: string }) {
       {rows}
     </div>
   );
+}
+
+/** reveals the coach's text letter by letter */
+function Typewriter({ text }: { text: string }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    setN(0);
+    const t = setInterval(() => setN((k) => (k >= text.length ? (clearInterval(t), k) : k + 2)), 18);
+    return () => clearInterval(t);
+  }, [text]);
+  return (
+    <>
+      {text.slice(0, n)}
+      <span className="tw-rest">{text.slice(n)}</span>
+    </>
+  );
+}
+
+function CountUp({ from, to }: { from: number; to: number }) {
+  const [v, setV] = useState(from);
+  useEffect(() => {
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1100);
+      setV(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [from, to]);
+  return <>{v}</>;
 }

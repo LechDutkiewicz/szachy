@@ -5,6 +5,8 @@ import { LessonView } from './LessonView';
 import { PlayView } from './PlayView';
 import { getProfile, saveProfile, type Profile } from '../lib/storage';
 import { setSound } from '../lib/sound';
+import { LookContext, DEFAULT_LOOK, PIECE_SETS, BOARD_THEMES, isUnlockedLook } from '../lib/theme';
+import { lookStats } from '../lib/progress';
 
 type Screen = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'play'; n: number };
 
@@ -27,8 +29,18 @@ export function App() {
     if (user) setSound(user.settings.sound);
   }, [user]);
 
+  const look = { ...DEFAULT_LOOK };
+  if (user) {
+    const st = lookStats(user);
+    const ps = PIECE_SETS.find((x) => x.id === user.settings.pieces);
+    const bt = BOARD_THEMES.find((x) => x.id === user.settings.board);
+    if (ps && isUnlockedLook(ps, st)) look.pieces = ps.id;
+    if (bt && isUnlockedLook(bt, st)) look.board = bt.id;
+  }
+  const key = !user ? 'login' : screen.name === 'lesson' ? 'l-' + screen.id : screen.name === 'play' ? 'p-' + screen.n : 'home';
+  let view: React.ReactNode;
   if (!user)
-    return (
+    view = (
       <Login
         onLogin={(p) => {
           setUser(p);
@@ -36,12 +48,11 @@ export function App() {
         }}
       />
     );
-  if (screen.name === 'lesson')
-    return <LessonView key={screen.id} user={user} update={update} lessonId={screen.id} onExit={() => setScreen({ name: 'home' })} onOpen={(id) => setScreen({ name: 'lesson', id })} />;
-  if (screen.name === 'play')
-    return (
+  else if (screen.name === 'lesson')
+    view = <LessonView user={user} update={update} lessonId={screen.id} onExit={() => setScreen({ name: 'home' })} onOpen={(id) => setScreen({ name: 'lesson', id })} />;
+  else if (screen.name === 'play')
+    view = (
       <PlayView
-        key={screen.n}
         user={user}
         update={update}
         onExit={() => setScreen({ name: 'home' })}
@@ -49,5 +60,35 @@ export function App() {
         onAgain={() => setScreen({ name: 'play', n: screen.n + 1 })}
       />
     );
-  return <Home user={user} update={update} onLesson={(id) => setScreen({ name: 'lesson', id })} onPlay={() => setScreen({ name: 'play', n: 0 })} onLogout={() => setUser(null)} />;
+  else view = <Home user={user} update={update} onLesson={(id) => setScreen({ name: 'lesson', id })} onPlay={() => setScreen({ name: 'play', n: 0 })} onLogout={() => setUser(null)} />;
+  return (
+    <LookContext.Provider value={look}>
+      <Backdrop />
+      <div className="screen" key={key}>
+        {view}
+      </div>
+    </LookContext.Provider>
+  );
+}
+
+/** slowly drifting chess pieces in the background */
+function Backdrop() {
+  const glyphs = ['♞', '♜', '♝', '♛', '♚', '♟', '♞', '♝', '♜', '♟', '♛', '♞'];
+  return (
+    <div className="backdrop" aria-hidden>
+      {glyphs.map((g, i) => (
+        <span
+          key={i}
+          style={{
+            left: `${(i * 83) % 100}%`,
+            animationDuration: `${26 + ((i * 7) % 18)}s`,
+            animationDelay: `${-i * 4.3}s`,
+            fontSize: `${38 + ((i * 13) % 50)}px`,
+          }}
+        >
+          {g}
+        </span>
+      ))}
+    </div>
+  );
 }

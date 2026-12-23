@@ -7,6 +7,8 @@ import type { Arrow, DrillExercise, Exercise, MarkKind, MoveExercise, Slide, Tap
 import type { Profile } from '../lib/storage';
 import { analyzeAsync, botMoveAsync } from '../lib/engineClient';
 import { sfx } from '../lib/sound';
+import { burstAt, confetti } from '../lib/fx';
+import { Owl } from './Owl';
 
 interface Props {
   user: Profile;
@@ -45,6 +47,7 @@ export function LessonView({ user, update, lessonId, onExit, onOpen }: Props) {
     const stars = pts <= 1 ? 3 : pts <= 4 ? 2 : 1;
     setFinished(stars);
     sfx('star');
+    setTimeout(() => confetti({ count: 60 + stars * 40 }), 150);
     update((p) => ({ ...p, lessons: { ...p.lessons, [lesson.id]: { done: true, stars: Math.max(stars, p.lessons[lesson.id]?.stars ?? 0) } } }));
   };
   const li = LESSONS.findIndex((l) => l.id === lesson.id);
@@ -77,7 +80,9 @@ export function LessonView({ user, update, lessonId, onExit, onOpen }: Props) {
       {finished !== null ? (
         <div className="finish">
           <div className="finish-box">
-            <div className="big-emoji pop">{finished === 3 ? '🏆' : finished === 2 ? '🎉' : '👍'}</div>
+            <div className="finish-owl pop">
+              <Owl mood="happy" size={130} />
+            </div>
             <h2>Lekcja ukończona!</h2>
             <Stars n={finished} size={44} />
             <p className="muted">
@@ -173,8 +178,11 @@ function SlidePlayer({ slide, onNext, last }: { slide: Slide; onNext: () => void
         <div className="tag theory">📖 Teoria</div>
         <h2>{slide.title}</h2>
         <p className="lead">{slide.text}</p>
-        <div className={`say${f.say ? ' on' : ''}`} key={f.say}>
-          {f.say ?? ' '}
+        <div className="say-row">
+          <Owl size={54} mood={f.say ? 'happy' : 'idle'} />
+          <div className={`say${f.say ? ' on' : ''}`} key={f.say}>
+            {f.say ?? 'Patrz uważnie na szachownicę…'}
+          </div>
         </div>
         <div className="row-btns left">
           <button
@@ -246,8 +254,11 @@ function ExercisePanel({
       </div>
       <h2 className="task-text">{task}</h2>
       {feedback && (
-        <div className={`feedback ${feedback.type}`} key={feedback.text}>
-          {feedback.text}
+        <div className={`feedback-row ${feedback.type}`}>
+          <Owl size={50} mood={feedback.type === 'ok' ? 'happy' : feedback.type === 'bad' ? 'warn' : 'idle'} />
+          <div className={`feedback ${feedback.type}`} key={feedback.text}>
+            {feedback.text}
+          </div>
         </div>
       )}
       {hint && !solved && <div className="hint-box">💡 {hint}</div>}
@@ -308,7 +319,10 @@ function MoveRunner({ ex, num, count, onScore, onNext }: RunnerProps & { ex: Mov
       if (isLast) {
         setSolved(true);
         setFb({ type: 'ok', text: (c.isCheckmate() ? 'MAT! ' : 'Brawo! ') + (ex.why ?? '') });
-        setTimeout(() => sfx('good'), 250);
+        setTimeout(() => {
+          sfx('good');
+          burstAt(document.querySelector('.board .sq.to'), c.isCheckmate() ? 50 : 30);
+        }, 280);
         onScore(mistakes, hintsUsed.current);
         return;
       }
@@ -391,6 +405,7 @@ function TapRunner({ ex, num, count, onScore, onNext }: RunnerProps & { ex: TapE
       if (!ex.all || f.length === ex.answer.length) {
         setSolved(true);
         sfx('good');
+        setTimeout(() => burstAt(document.querySelector('.board .mark.good'), 30), 50);
         setFb({ type: 'ok', text: 'Brawo! ' + (ex.why ?? '') });
         onScore(mistakes, hints.current);
       } else {
@@ -475,7 +490,10 @@ function DrillRunner({ ex, num, count, onScore, onNext }: RunnerProps & { ex: Dr
       if (c.isStalemate()) return lose('Pat! To remis. Zostaw królowi przeciwnika wolne pole.');
       setStatus('won');
       setFb({ type: 'ok', text: ex.goal === 'mate' ? `MAT w ${n} ruchach! Świetnie!` : 'Nowy hetman! Udało się!' });
-      setTimeout(() => sfx('win'), 200);
+      setTimeout(() => {
+        sfx('win');
+        confetti({ count: 90 });
+      }, 300);
       onScore(tries, hints.current);
       return;
     }

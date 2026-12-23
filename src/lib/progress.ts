@@ -1,3 +1,4 @@
+import type { LookStats } from './theme';
 import { LESSONS, lessonById } from '../data/lessons';
 import type { Profile } from './storage';
 
@@ -34,3 +35,10 @@ export function recommend(p: Profile): { id: string; reason: string } | null {
 
 export const lessonTitle = (id: string) => lessonById(id)?.title ?? id;
 export const totalStars = (p: Profile) => Object.values(p.lessons).reduce((s, l) => s + (l.stars || 0), 0);
+
+export const lookStats = (p: Profile): LookStats => ({
+  stars: totalStars(p),
+  wins: p.games.filter((g) => g.result === 'win').length,
+  rating: p.rating,
+  all: !!p.settings.unlockAll,
+});
